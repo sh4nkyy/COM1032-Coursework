@@ -144,7 +144,7 @@ public class ProcessControlBlock {
 	 * this method is called when PCB execution is finished.
 	 */
 	public void setExecutionTime() {
-	    // TODO
+		this.executionTime = System.currentTimeMillis() - this.arrivalTime;
 	}
 
 }
