@@ -19,7 +19,6 @@ public class TaskOne {
                 String input = scanner.nextLine().trim();
                 try {
                     taskA.executeCommands(input);
-                    //print the output stored in the buffer
                     bufferOutput.forEach(System.out::println);
                 } catch (Exception e) {
                     System.out.println("Error: " + e.getMessage());
@@ -29,20 +28,17 @@ public class TaskOne {
             }
         }
     }
-
+    
+    //to be completed
     public void executeCommands(String inputString) {
         if (inputString.isBlank()) {
-            //ignore empty input
             return;
         }
-        //split input on pipe symbol
         String[] pipelineCommands = inputString.split("\\|");
         List<String> currentOutput = null;
-        //process each command in pipeline
         for (String cmdStr : pipelineCommands) {
             cmdStr = cmdStr.trim();
             if (cmdStr.isEmpty()) continue;
-            //split command into tokens by whitespace
             String[] tokens = cmdStr.split("\\s+");
             String command = tokens[0];
             List<String> commandOutput;
@@ -51,15 +47,12 @@ public class TaskOne {
                     if (tokens.length != 2) {
                         throw new IllegalArgumentException("Error: Invalid arguments for cat");
                     }
-                    //cat always reads from file
                     commandOutput = readFile(tokens[1]);
                     break;
                 case "sort":
                     if (tokens.length == 2) {
-                        //sort with file argument
                         commandOutput = readFile(tokens[1]);
                     } else if (currentOutput != null) {
-                        //sort piped input
                         commandOutput = new ArrayList<>(currentOutput);
                     } else {
                         throw new IllegalArgumentException("Error: No input provided for sort");
@@ -68,7 +61,6 @@ public class TaskOne {
                     break;
                 case "uniq":
                     if (tokens.length == 2) {
-                        //uniq with file argument
                         commandOutput = readFile(tokens[1]);
                     } else if (currentOutput != null) {
                         commandOutput = currentOutput;
@@ -80,7 +72,6 @@ public class TaskOne {
                 case "wc":
                     boolean linesOnly = false;
                     String fileArg = null;
-                    //check for flag (-l) and/or file argument
                     if (tokens.length >= 2 && tokens[1].equals("-l")) {
                         linesOnly = true;
                         if (tokens.length >= 3) {
@@ -92,7 +83,6 @@ public class TaskOne {
                         }
                     }
                     if (fileArg != null) {
-                        //read raw file bytes to calculate correct counts
                         Path path = Paths.get(fileArg);
                         if (!Files.exists(path)) {
                             throw new IllegalArgumentException("Error: Invalid file " + fileArg);
@@ -117,7 +107,6 @@ public class TaskOne {
                         commandOutput = new ArrayList<>();
                         commandOutput.add(wcOutput);
                     } else if (currentOutput != null) {
-                        //wc operating on piped input
                         int lineCount = currentOutput.size();
                         int wordCount = countWords(currentOutput);
                         StringBuilder sb = new StringBuilder();
@@ -137,10 +126,8 @@ public class TaskOne {
                     }
                     break;
                 default:
-                    //unsupported command
                     throw new IllegalArgumentException("Error: Invalid command " + command);
             }
-            //set output of this command as input for next command
             currentOutput = commandOutput;
         }
         bufferOutput.clear();
@@ -149,9 +136,10 @@ public class TaskOne {
         }
     }
 
-    /**Reads file and returns content as list of strings
-    *Throws IllegalArgumentException if file does not exist or is a directory
-    */
+    /** 
+     * Reads file and returns content as list of strings
+     * Throws IllegalArgumentException if file does not exist or is a directory
+     */
     private List<String> readFile(String fileName) {
         Path path = Paths.get(fileName);
         if (!Files.exists(path)) {
@@ -167,9 +155,10 @@ public class TaskOne {
         }
     }
 
-    /**Counts total number of words in provided list of lines
-    *NOTE : Words are sequences of characters with no whitespace
-    */
+    /**
+     * Counts total number of words in provided list of lines
+     * NOTE : Words are sequences of characters with no whitespace
+     */
     private int countWords(List<String> lines) {
         int wordCount = 0;
         for (String line : lines) {
@@ -181,9 +170,10 @@ public class TaskOne {
         return wordCount;
     }
 
-    /**Removes consecutive duplicate lines from the provided list
-    *Returns new list with duplicates removed
-    */
+    /**
+     * Removes consecutive duplicate lines from the provided list
+     * Returns new list with duplicates removed
+     */
     private List<String> removeConsecutiveDuplicates(List<String> lines) {
         List<String> result = new ArrayList<>();
         String previous = null;
@@ -196,7 +186,6 @@ public class TaskOne {
         return result;
     }
 
-    //Return copy of buffer output for testing
     public List<String> getCommandOutput() {
         return new ArrayList<>(bufferOutput);
     }
